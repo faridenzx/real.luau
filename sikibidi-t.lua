@@ -1,3 +1,5 @@
+--a
+
 local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
 local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
 local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/InterfaceManager.lua"))()
@@ -10,42 +12,55 @@ end
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
-local TeleportService = game:GetService("TeleportService")
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 
 local function Notify(text, duration)
-    Fluent:Notify({ Title = "Darker Hub", Content = text, Duration = duration or 3 })
+    Fluent:Notify({
+        Title = "Darker Hub",
+        Content = text,
+        Duration = duration or 3
+    })
 end
-
-----------------------------------------------------------------
 
 local C = Color3.fromRGB
 local CUSTOM_THEMES = {
     {"Dark Neon Red", {
         Accent = C(255, 0, 51),
+
         AcrylicMain = C(10, 0, 0),
         AcrylicBorder = C(110, 0, 25),
         AcrylicGradient = ColorSequence.new(C(40, 0, 8), C(12, 0, 2)),
         AcrylicNoise = 0.94,
+
         TitleBarLine = C(90, 0, 20),
         Tab = C(150, 40, 60),
+
         Element = C(120, 20, 35),
         ElementBorder = C(51, 0, 10),
         InElementBorder = C(100, 15, 30),
         ElementTransparency = 0.85,
+
         ToggleSlider = C(150, 40, 60),
         ToggleToggled = C(0, 0, 0),
+
         SliderRail = C(150, 40, 60),
+
         DropdownFrame = C(170, 60, 80),
         DropdownHolder = C(26, 5, 5),
         DropdownBorder = C(51, 0, 10),
         DropdownOption = C(150, 40, 60),
+
         Keybind = C(150, 40, 60),
+
         Input = C(170, 60, 80),
         InputFocused = C(15, 0, 3),
         InputIndicator = C(190, 70, 90),
+
         Dialog = C(26, 5, 5),
         DialogHolder = C(18, 2, 3),
         DialogHolderLine = C(51, 0, 10),
@@ -54,8 +69,10 @@ local CUSTOM_THEMES = {
         DialogBorder = C(90, 10, 25),
         DialogInput = C(40, 8, 12),
         DialogInputLine = C(200, 60, 80),
+
         Text = C(255, 255, 255),
         SubText = C(190, 150, 155),
+
         Hover = C(150, 40, 60),
         HoverChange = 0.05,
     }},
@@ -63,11 +80,18 @@ local CUSTOM_THEMES = {
 
 local function InjectThemes()
     if not getgc then return false end
+
     for _, t in ipairs(getgc(true)) do
-        if type(t) == "table" and rawget(t, "Names") == Fluent.Themes and rawget(t, "Dark") then
+        if type(t) == "table"
+        and rawget(t, "Names") == Fluent.Themes
+        and rawget(t, "Dark") then
+
             local oldNames, isCustom = {}, {}
-            for _, name in ipairs(t.Names) do table.insert(oldNames, name) end
+            for _, name in ipairs(t.Names) do
+                table.insert(oldNames, name)
+            end
             table.clear(t.Names)
+
             for _, item in ipairs(CUSTOM_THEMES) do
                 local name, data = item[1], item[2]
                 data.Name = name
@@ -75,9 +99,13 @@ local function InjectThemes()
                 isCustom[name] = true
                 table.insert(t.Names, name)
             end
+
             for _, name in ipairs(oldNames) do
-                if not isCustom[name] then table.insert(t.Names, name) end
+                if not isCustom[name] then
+                    table.insert(t.Names, name)
+                end
             end
+
             return true
         end
     end
@@ -89,8 +117,6 @@ local ThemeName = ThemeOK and CUSTOM_THEMES[1][1] or "Dark"
 if not ThemeOK then
     Notify("ใส่ธีม Dark Neon Red ไม่สำเร็จ (executor อาจไม่รองรับ getgc)", 6)
 end
-
-----------------------------------------------------------------
 
 local Krypt = {}
 Krypt.__index = Krypt
@@ -110,7 +136,8 @@ if not isfolder(MacroFolder) then makefolder(MacroFolder) end
 if not isfolder(SettingsFolder) then makefolder(SettingsFolder) end
 
 ----------------------------------------------------------------
-
+-- SaveSettings System
+----------------------------------------------------------------
 local SavedSettings = {}
 
 local function LoadSettings()
@@ -118,7 +145,9 @@ local function LoadSettings()
         local ok, data = pcall(function()
             return HttpService:JSONDecode(readfile(SettingsFile))
         end)
-        if ok and type(data) == "table" then SavedSettings = data end
+        if ok and type(data) == "table" then
+            SavedSettings = data
+        end
     end
 end
 
@@ -126,12 +155,20 @@ local function SaveSettings()
     local data = {}
     for key, opt in pairs(Fluent.Options) do
         pcall(function()
-            if opt.Type == "Toggle" or opt.Type == "Dropdown" or opt.Type == "Slider" or opt.Type == "Input" then
-                data[key] = { Type = opt.Type, Value = opt.Value }
+            if opt.Type == "Toggle" then
+                data[key] = { Type = "Toggle", Value = opt.Value }
+            elseif opt.Type == "Dropdown" then
+                data[key] = { Type = "Dropdown", Value = opt.Value }
+            elseif opt.Type == "Slider" then
+                data[key] = { Type = "Slider", Value = opt.Value }
+            elseif opt.Type == "Input" then
+                data[key] = { Type = "Input", Value = opt.Value }
             end
         end)
     end
-    pcall(function() writefile(SettingsFile, HttpService:JSONEncode(data)) end)
+    pcall(function()
+        writefile(SettingsFile, HttpService:JSONEncode(data))
+    end)
 end
 
 local function ApplySettings()
@@ -139,25 +176,31 @@ local function ApplySettings()
     for key, info in pairs(SavedSettings) do
         pcall(function()
             local opt = Fluent.Options[key]
-            if opt then opt:SetValue(info.Value) end
+            if opt then
+                opt:SetValue(info.Value)
+            end
         end)
     end
 end
 
+-- Hook into Fluent.Options to auto-save on any change
 local function HookAutoSave()
     for key, opt in pairs(Fluent.Options) do
         pcall(function()
-            if opt.OnChanged and not opt._DarkerAutoSaveHooked then
-                opt._DarkerAutoSaveHooked = true
-                opt:OnChanged(function() task.defer(SaveSettings) end)
+            if opt.OnChanged then
+                local origCallback = opt._DarkerAutoSaveHooked
+                if not origCallback then
+                    opt._DarkerAutoSaveHooked = true
+                    opt:OnChanged(function()
+                        task.defer(SaveSettings)
+                    end)
+                end
             end
         end)
     end
 end
 
 LoadSettings()
-
-----------------------------------------------------------------
 
 local mt = getrawmetatable(game)
 setreadonly(mt, false)
@@ -174,6 +217,7 @@ mt.__namecall = function(self, ...)
                 Ready_Map = Args[1],
                 Timestamp = os.clock() - RecordStart
             })
+
         elseif self == ReplicatedStorage.Event.placeTower then
             local CF = Args[2]
             table.insert(MacroData, {
@@ -182,64 +226,91 @@ mt.__namecall = function(self, ...)
                 CFrameUnit = {
                     CF.X, CF.Y, CF.Z,
                     CF.RightVector.X, CF.RightVector.Y, CF.RightVector.Z,
-                    CF.UpVector.X, CF.UpVector.Y, CF.UpVector.Z,
-                    CF.LookVector.X, CF.LookVector.Y, CF.LookVector.Z
+                    CF.UpVector.X,    CF.UpVector.Y,    CF.UpVector.Z,
+                    CF.LookVector.X,  CF.LookVector.Y,  CF.LookVector.Z
                 },
                 OtherUnit = Args[3],
                 Timestamp = os.clock() - RecordStart
             })
+
         elseif self == ReplicatedStorage.Event.UpgradeTower then
-            table.insert(MacroData, { Type = "Upgrade Unit", UnitNum = Args[1], Timestamp = os.clock() - RecordStart })
+            table.insert(MacroData, {
+                Type = "Upgrade Unit",
+                UnitNum = Args[1],
+                Timestamp = os.clock() - RecordStart
+            })
+
         elseif self == ReplicatedStorage.Event.RemoveTower then
-            table.insert(MacroData, { Type = "Remove Unit", UnitNum = Args[1], Timestamp = os.clock() - RecordStart })
+            table.insert(MacroData, {
+                Type = "Remove Unit",
+                UnitNum = Args[1],
+                Timestamp = os.clock() - RecordStart
+            })
+
         elseif self == ReplicatedStorage.Event.waveSkip then
-            table.insert(MacroData, { Type = "Wave Skip", Value = Args[1], Timestamp = os.clock() - RecordStart })
+            table.insert(MacroData, {
+                Type = "Wave Skip",
+                Value = Args[1],
+                Timestamp = os.clock() - RecordStart
+            })
         elseif self == ReplicatedStorage.Game.Speed.Change then
-            table.insert(MacroData, { Type = "Speed Wave", Value = Args[1], Timestamp = os.clock() - RecordStart })
+            table.insert(MacroData, {
+                Type = "Speed Wave",
+                Value = Args[1],
+                Timestamp = os.clock() - RecordStart
+            })
         end
     end
 
     return oldNamecall(self, ...)
 end
 
-----------------------------------------------------------------
-
 function Krypt:StartRecord()
     table.clear(MacroData)
     RecordStart = os.clock()
     Recording = true
-    Notify("Recording Started!", 2)
+    print("Recording Started")
 end
 
 function Krypt:StopRecord(Name)
     Recording = false
+
     if not Name or Name:gsub("%s+", "") == "" then
         return Notify("ใส่ชื่อไฟล์ก่อนหยุด Record", 2)
     end
-    local ok, err = pcall(function()
-        writefile(MacroFolder .. "/" .. Name .. ".json", HttpService:JSONEncode(MacroData))
+
+    local Path = MacroFolder .. "/" .. Name .. ".json"
+    local Success, Result = pcall(function()
+        writefile(Path, HttpService:JSONEncode(MacroData))
     end)
-    if ok then
+
+    if Success then
         Notify("Macro Saved! (" .. #MacroData .. " events)", 2)
     else
-        Notify("Save Failed: " .. tostring(err), 3)
+        Notify("Save Failed: " .. tostring(Result), 3)
     end
 end
 
 function Krypt:ExecuteEvent(Event)
     if Event.Type == "Start Game" then
         ReplicatedStorage.GAME_START.readyButton:FireServer(Event.Ready_Map)
+
     elseif Event.Type == "Place Unit" then
         local C = Event.CFrameUnit
-        ReplicatedStorage.Event.placeTower:FireServer(
-            Event.NameUnit,
-            CFrame.new(C[1],C[2],C[3],C[4],C[5],C[6],C[7],C[8],C[9],C[10],C[11],C[12]),
-            Event.OtherUnit
+        local CF = CFrame.new(
+            C[1],  C[2],  C[3],
+            C[4],  C[5],  C[6],
+            C[7],  C[8],  C[9],
+            C[10], C[11], C[12]
         )
+        ReplicatedStorage.Event.placeTower:FireServer(Event.NameUnit, CF, Event.OtherUnit)
+
     elseif Event.Type == "Upgrade Unit" then
         ReplicatedStorage.Event.UpgradeTower:FireServer(Event.UnitNum)
+
     elseif Event.Type == "Remove Unit" then
         ReplicatedStorage.Event.RemoveTower:FireServer(Event.UnitNum)
+
     elseif Event.Type == "Wave Skip" then
         ReplicatedStorage.Event.waveSkip:FireServer(Event.Value)
     end
@@ -259,12 +330,15 @@ end
 function Krypt:LoadMacro(Name)
     local Path = MacroFolder .. "/" .. Name .. ".json"
     if not isfile(Path) then return nil end
-    local ok, result = pcall(function() return HttpService:JSONDecode(readfile(Path)) end)
-    return ok and result or nil
+    local OK, Result = pcall(function()
+        return HttpService:JSONDecode(readfile(Path))
+    end)
+    return OK and Result or nil
 end
 
 ----------------------------------------------------------------
-
+-- Window / Tabs
+----------------------------------------------------------------
 local Window = Fluent:CreateWindow({
     Title = "Darker Hub",
     SubTitle = "Skibi Defense",
@@ -276,22 +350,24 @@ local Window = Fluent:CreateWindow({
 })
 
 local Tabs = {
-    Macro    = Window:AddTab({ Title = "Macro",    Icon = "play" }),
-    Lobby    = Window:AddTab({ Title = "Lobby",    Icon = "door-open" }),
+    Macro    = Window:AddTab({ Title = "Macro", Icon = "play" }),
+    Lobby    = Window:AddTab({ Title = "Lobby", Icon = "door-open" }),
     Settings = Window:AddTab({ Title = "Settings", Icon = "settings" })
 }
 
 local Options = Fluent.Options
 
 ----------------------------------------------------------------
-
-local LOGO   = "https://raw.githubusercontent.com/faridenx/dsdsdsada/refs/heads/main/logo.jpg"
+-- Toggle UI Button (floating + draggable + logo)
+----------------------------------------------------------------
+local LOGO = "https://raw.githubusercontent.com/faridenx/dsdsdsada/refs/heads/main/logo.jpg" -- ลิงก์รูป หรือ "rbxassetid://123456789"
 local ACCENT = Color3.fromRGB(255, 0, 51)
 
 local function GetGuiParent()
     if gethui then return gethui() end
     local ok, cg = pcall(function() return game:GetService("CoreGui") end)
-    return ok and cg or player:WaitForChild("PlayerGui")
+    if ok then return cg end
+    return player:WaitForChild("PlayerGui")
 end
 
 local ToggleGui = Instance.new("ScreenGui")
@@ -302,22 +378,26 @@ ToggleGui.DisplayOrder = 999
 ToggleGui.Parent = GetGuiParent()
 
 local ToggleBtn = Instance.new("ImageButton")
+ToggleBtn.Name = "ToggleButton"
 ToggleBtn.Size = UDim2.fromOffset(50, 50)
 ToggleBtn.Position = UDim2.new(0, 20, 0.5, -25)
 ToggleBtn.BackgroundColor3 = Color3.fromRGB(15, 0, 3)
 ToggleBtn.BackgroundTransparency = 0.1
 ToggleBtn.AutoButtonColor = false
+ToggleBtn.Image = ""
+ToggleBtn.ScaleType = Enum.ScaleType.Fit
 ToggleBtn.Parent = ToggleGui
 
-local UICorner = Instance.new("UICorner")
-UICorner.CornerRadius = UDim.new(0, 12)
-UICorner.Parent = ToggleBtn
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 12)
+Corner.Parent = ToggleBtn
 
-local UIStroke = Instance.new("UIStroke")
-UIStroke.Color = ACCENT
-UIStroke.Thickness = 2
-UIStroke.Parent = ToggleBtn
+local Stroke = Instance.new("UIStroke")
+Stroke.Color = ACCENT
+Stroke.Thickness = 2
+Stroke.Parent = ToggleBtn
 
+-- ตัวอักษรสำรอง แสดงระหว่างโหลดรูป หรือถ้าโหลดรูปไม่สำเร็จ
 local FallbackLabel = Instance.new("TextLabel")
 FallbackLabel.Size = UDim2.fromScale(1, 1)
 FallbackLabel.BackgroundTransparency = 1
@@ -327,15 +407,29 @@ FallbackLabel.Font = Enum.Font.GothamBold
 FallbackLabel.TextSize = 26
 FallbackLabel.Parent = ToggleBtn
 
+-- โหลดโลโก้จากลิงก์ (ดาวน์โหลดเก็บเป็นไฟล์ แล้วใช้ getcustomasset) หรือจาก rbxassetid
+local function SetLogo(img, src)
+    if src:match("^https?://") then
+        local ok = pcall(function()
+            local name = "DarkerHub_logo_" .. src:gsub("%W", ""):sub(-30) .. ".png"
+            if not isfile(name) then
+                writefile(name, game:HttpGet(src))
+            end
+            img.Image = getcustomasset(name)
+        end)
+        return ok
+    end
+    img.Image = src
+    return true
+end
+
 task.spawn(function()
-    local ok = pcall(function()
-        local name = "DarkerHub_logo_" .. LOGO:gsub("%W", ""):sub(-30) .. ".png"
-        if not isfile(name) then writefile(name, game:HttpGet(LOGO)) end
-        ToggleBtn.Image = getcustomasset(name)
-    end)
-    if ok then FallbackLabel.Visible = false end
+    if SetLogo(ToggleBtn, LOGO) then
+        FallbackLabel.Visible = false
+    end
 end)
 
+-- สลับเปิด/ปิด UI
 local function ToggleUI()
     local root = Window.Root
     if root then
@@ -348,12 +442,14 @@ local function ToggleUI()
     end
 end
 
+-- ลากปุ่ม (แยกระหว่างคลิกกับลาก)
 local dragging, dragStart, startPos, moved = false, nil, nil, false
 
 ToggleBtn.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
-        dragging, moved = true, false
+        dragging = true
+        moved = false
         dragStart = input.Position
         startPos = ToggleBtn.Position
     end
@@ -389,8 +485,6 @@ UserInputService.InputEnded:Connect(function(input)
     end
 end)
 
-----------------------------------------------------------------
-
 Tabs.Macro:AddParagraph({
     Title = "Macro",
     Content = "เลือกไฟล์ก่อน แล้วค่อยเปิด Record หรือ Play"
@@ -415,11 +509,19 @@ Tabs.Macro:AddButton({
     Description = "สร้างไฟล์ macro ใหม่",
     Callback = function()
         local Name = Options.SaveMacro_Name.Value
-        if not Name or Name:gsub("%s+", "") == "" then return Notify("Invalid File Name", 2) end
+
+        if not Name or Name:gsub("%s+", "") == "" then
+            return Notify("Invalid File Name", 2)
+        end
+
         local Path = MacroFolder .. "/" .. Name .. ".json"
-        if isfile(Path) then return Notify("File Already Exists!", 2) end
+        if isfile(Path) then
+            return Notify("File Already Exists!", 2)
+        end
+
         writefile(Path, "[]")
         task.wait(0.1)
+
         MacroList:SetValues(Krypt:RefreshMacroList())
         MacroList:SetValue(Name)
         Notify("Created: " .. Name, 2)
@@ -436,34 +538,73 @@ Tabs.Macro:AddButton({
 local RecordToggle = Tabs.Macro:AddToggle("Record_Macro", { Title = "Record Macro", Default = false })
 local PlayToggle   = Tabs.Macro:AddToggle("Play_Macro",   { Title = "Play Macro",   Default = false })
 local ReturnLobby  = Tabs.Macro:AddToggle("Return_Lobby", { Title = "Return Lobby", Default = false })
-local Replay       = Tabs.Macro:AddToggle("Replay_Game",  { Title = "Replay Game",  Default = false })
+local Replay        = Tabs.Macro:AddToggle("Replay_Game", { Title = "Replay Game", Default = false })
 
-----------------------------------------------------------------
-
+function fireclickbutton(button)
+    if not button then return end
+    xpcall(function()
+        local VisibleUI = playerGui:FindFirstChild("_") or Instance.new("Frame")
+        VisibleUI.Name = "_"
+        VisibleUI.BackgroundTransparency = 1
+        VisibleUI.Parent = playerGui
+        playerGui.SelectionImageObject = VisibleUI
+        GuiService.SelectedObject = button
+        VirtualInputManager:SendKeyEvent(true, 'Return', false, game)
+        VirtualInputManager:SendKeyEvent(false, 'Return', false, game)
+    end, warn)
+end
 task.spawn(function()
-    local lastRecord, lastPlay = false, false
-    local lastReplay, lastReturn = false, false
-
+    local lastReplay = false
+    local lastReturn = false
     while not Fluent.Unloaded do
-        local curRecord = Options.Record_Macro.Value
-        local curPlay   = Options.Play_Macro.Value
-        local curReplay = Options.Replay_Game.Value
-        local curReturn = Options.Return_Lobby.Value
+        local currentReplay = Options.Replay_Game.Value
+        local currentReturn = Options.Return_Lobby.Value
 
-        if curRecord ~= lastRecord then
-            lastRecord = curRecord
-            if curRecord then
-                if not Recording then Krypt:StartRecord() end
+        if LocalPlayer.PlayerGui.GameEnded.Enabled == true then
+            if currentReplay then
+                fireclickbutton(LocalPlayer.PlayerGui.GameEnded.Frame.replay)
             else
-                if Recording then
-                    Krypt:StopRecord(Options.SaveMacro_List.Value)
-                end
+                fireclickbutton(LocalPlayer.PlayerGui.GameEnded.Frame.back)
             end
         end
 
-        if curPlay ~= lastPlay then
-            lastPlay = curPlay
-            if curPlay then
+        task.wait(0.1)
+    end
+end)
+
+task.spawn(function()
+    local lastState = false
+    while not Fluent.Unloaded do
+        local currentState = Options.Record_Macro.Value
+        
+        if currentState ~= lastState then
+            lastState = currentState
+            
+            if currentState then
+                if not Recording then
+                    Krypt:StartRecord()
+                end
+            else
+                if Recording then
+                    local Name = Options.SaveMacro_List.Value
+                    print("Saving:", Name)
+                    Krypt:StopRecord(Name)
+                end
+            end
+        end
+        
+        task.wait(0.1)
+    end
+end)
+task.spawn(function()
+    local lastState = false
+    while not Fluent.Unloaded do
+        local currentState = Options.Play_Macro.Value
+
+        if currentState ~= lastState then
+            lastState = currentState
+
+            if currentState then
                 if not Playing then
                     local Name = Options.SaveMacro_List.Value
                     if not Name then
@@ -477,6 +618,7 @@ task.spawn(function()
                         else
                             Playing = true
                             Notify("Macro Started! (" .. #Data .. " events)", 2)
+
                             task.spawn(function()
                                 local StartTime = os.clock()
                                 for _, Event in ipairs(Data) do
@@ -486,6 +628,7 @@ task.spawn(function()
                                     if not Playing then break end
                                     pcall(function() Krypt:ExecuteEvent(Event) end)
                                 end
+
                                 local Finished = Playing
                                 Playing = false
                                 Options.Play_Macro:SetValue(false)
@@ -502,71 +645,9 @@ task.spawn(function()
             end
         end
 
-        if curReplay ~= lastReplay then
-            lastReplay = curReplay
-            if curReplay and curReturn then Options.Return_Lobby:SetValue(false) end
-        end
-
-        if curReturn ~= lastReturn then
-            lastReturn = curReturn
-            if curReturn and curReplay then Options.Replay_Game:SetValue(false) end
-        end
-
         task.wait(0.1)
     end
 end)
-
-----------------------------------------------------------------
-
-local LOBBY_PLACE_ID = 14279693118
-local GameEnded = false
-
-local function WaitForGameEnd()
-    local matchResult = ReplicatedStorage:FindFirstChild("matchResult")
-    if not matchResult then return end
-
-    matchResult.OnClientEvent:Connect(function(resultType)
-        if GameEnded then return end
-        GameEnded = true
-        Notify("Game Ended! (" .. tostring(resultType) .. ")", 3)
-        task.wait(5)
-
-        local function DismissResult()
-            pcall(function()
-                local gui = player.PlayerGui:FindFirstChild("MatchResult")
-                if gui then
-                    for _, desc in ipairs(gui:GetDescendants()) do
-                        if desc:IsA("TextButton") and desc.Name == "button" then
-                            pcall(function() desc.MouseButton1Click:Fire() end)
-                            break
-                        end
-                    end
-                end
-            end)
-        end
-
-        if Options.Replay_Game.Value then
-            Notify("Auto Replay: Teleporting back...", 3)
-            task.wait(2)
-            DismissResult()
-            task.wait(2)
-            pcall(function() TeleportService:Teleport(LOBBY_PLACE_ID, player) end)
-        elseif Options.Return_Lobby.Value then
-            Notify("Auto Return Lobby: Going back...", 3)
-            task.wait(2)
-            DismissResult()
-            task.wait(2)
-            pcall(function() TeleportService:Teleport(LOBBY_PLACE_ID, player) end)
-        end
-
-        task.wait(3)
-        GameEnded = false
-    end)
-end
-
-task.spawn(WaitForGameEnd)
-
-----------------------------------------------------------------
 
 Tabs.Lobby:AddDropdown("AutoJoin_Mode", {
     Title = "Select Mode",
@@ -594,14 +675,18 @@ Tabs.Lobby:AddToggle("AutoJoin_Toggle", { Title = "Auto Join", Default = false }
 task.spawn(function()
     while not Fluent.Unloaded do
         pcall(function()
-            if Options.AutoJoin_Toggle.Value and game.PlaceId == LOBBY_PLACE_ID then
+            if Options.AutoJoin_Toggle.Value and game.PlaceId == 14279693118 then
                 local Mode = Options.AutoJoin_Mode.Value
-                if not Mode then return Notify("Please select a mode", 2) end
+                if Mode == nil then
+                    return Notify("Please select a mode", 2)
+                end
+
                 if Mode == "Endless" then
                     ReplicatedStorage.Events.createServer:InvokeServer(Options.AutoJoin_Endless.Value)
                 elseif Mode == "Nightmare" then
                     ReplicatedStorage.Events.createServer:InvokeServer(Options.AutoJoin_Chapter.Value)
                 end
+
                 task.wait(1.5)
                 ReplicatedStorage.Events.start:FireServer(false)
             end
@@ -609,8 +694,6 @@ task.spawn(function()
         task.wait(3)
     end
 end)
-
-----------------------------------------------------------------
 
 Tabs.Settings:AddButton({
     Title = "Destroy UI",
@@ -624,8 +707,10 @@ Tabs.Settings:AddButton({
 
 SaveManager:SetLibrary(Fluent)
 InterfaceManager:SetLibrary(Fluent)
+
 SaveManager:IgnoreThemeSettings()
 SaveManager:SetIgnoreIndexes({})
+
 InterfaceManager:SetFolder("DarkerHub")
 SaveManager:SetFolder("DarkerHub/skibi-defense")
 
@@ -637,13 +722,17 @@ InterfaceManager:BuildInterfaceSection(Tabs.Settings)
 SaveManager:BuildConfigSection(Tabs.Settings)
 
 Window:SelectTab(1)
-
 task.spawn(function()
     task.wait(1)
     if ThemeOK then
-        pcall(function() Fluent:SetTheme(ThemeName) end)
-        pcall(function() Window:SetTheme(ThemeName) end)
         pcall(function()
+            Fluent:SetTheme(ThemeName)
+        end)
+        pcall(function()
+            Window:SetTheme(ThemeName)
+        end)
+        pcall(function()
+
             if Fluent.Themes and Fluent.Themes[ThemeName] then
                 Fluent.Theme = Fluent.Themes[ThemeName]
                 Fluent:UpdateTheme()
@@ -651,11 +740,15 @@ task.spawn(function()
         end)
     end
 end)
-
-Fluent:Notify({ Title = "Darker Hub", Content = "The script has been loaded.", Duration = 8 })
+Fluent:Notify({
+    Title = "Darker Hub",
+    Content = "The script has been loaded.",
+    Duration = 8
+})
 
 SaveManager:LoadAutoloadConfig()
 
+-- Apply saved settings and hook auto-save
 task.defer(function()
     task.wait(0.5)
     ApplySettings()
