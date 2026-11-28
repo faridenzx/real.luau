@@ -1,4 +1,4 @@
---b
+--c
 
 local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
 local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
@@ -633,7 +633,7 @@ task.spawn(function()
 
                                 local Finished = Playing
                                 Playing = false
-                                Options.Play_Macro:SetValue(false)
+                                -- Options.Play_Macro:SetValue(false)
                                 if Finished then Notify("Macro Finished!", 2) end
                             end)
                         end
