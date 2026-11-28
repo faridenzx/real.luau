@@ -1,4 +1,4 @@
---a
+--b
 
 local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
 local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
@@ -211,7 +211,7 @@ mt.__namecall = function(self, ...)
     local Args = {...}
 
     if Method == "FireServer" and Recording then
-        if self == ReplicatedStorage.GAME_START.readyButton then
+        if self == ReplicatedStorage.GAME_START.readyButton and LocalPlayer.PlayerGui.StartUI:FindFirstChild('Frame') and LocalPlayer.PlayerGui.StartUI.Frame:FindFirstChild('Labels') and  LocalPlayer.PlayerGui.StartUI.Frame.Labels:FindFirstChild('startbutton') then
             table.insert(MacroData, {
                 Type = "Start Game",
                 Ready_Map = Args[1],
@@ -313,6 +313,8 @@ function Krypt:ExecuteEvent(Event)
 
     elseif Event.Type == "Wave Skip" then
         ReplicatedStorage.Event.waveSkip:FireServer(Event.Value)
+    elseif Event.Type == "Speed Wave" then
+        ReplicatedStorage.Game.Speed.Change:FireServer(Event.Value)
     end
 end
 
@@ -554,19 +556,19 @@ function fireclickbutton(button)
     end, warn)
 end
 task.spawn(function()
-    local lastReplay = false
-    local lastReturn = false
     while not Fluent.Unloaded do
-        local currentReplay = Options.Replay_Game.Value
-        local currentReturn = Options.Return_Lobby.Value
+        pcall(function()
+            local currentReplay = Options.Replay_Game.Value
+            local currentReturn = Options.Return_Lobby.Value
 
-        if LocalPlayer.PlayerGui.GameEnded.Enabled == true then
-            if currentReplay then
-                fireclickbutton(LocalPlayer.PlayerGui.GameEnded.Frame.replay)
-            else
-                fireclickbutton(LocalPlayer.PlayerGui.GameEnded.Frame.back)
+            if playerGui:FindFirstChild('GameEnded').Enabled == true then
+                if currentReplay then
+                    fireclickbutton(playerGui:FindFirstChild('GameEnded'):FindFirstChild('Frame').replay)
+                elseif currentReturn then
+                    fireclickbutton(playerGui:FindFirstChild('GameEnded'):FindFirstChild('Frame').back)
+                end
             end
-        end
+        end)
 
         task.wait(0.1)
     end
