@@ -497,7 +497,7 @@ task.spawn(function()
     while true do
         local currentState = Options.Play_Macro.Value
 
-        if currentState then
+        if currentState ~= lastState then
             lastState = currentState
 
             if currentState then
@@ -541,9 +541,10 @@ task.spawn(function()
             end
         end
 
-        task.wait()
+        task.wait(0.6)
     end
 end)
+
 
 Tabs.Lobby:AddDropdown("AutoJoin_Mode", {
     Title = "Select Mode",
