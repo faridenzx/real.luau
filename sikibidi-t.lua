@@ -1,13 +1,8 @@
---c
-
+repeat task.wait() until game:IsLoaded()
+task.wait(3)
 local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
 local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
 local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/InterfaceManager.lua"))()
-
-if licen_key ~= "Sudhanshu" then
-    game.Players.LocalPlayer:Kick("Key Wrong ...")
-    return
-end
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -338,9 +333,6 @@ function Krypt:LoadMacro(Name)
     return OK and Result or nil
 end
 
-----------------------------------------------------------------
--- Window / Tabs
-----------------------------------------------------------------
 local Window = Fluent:CreateWindow({
     Title = "Darker Hub",
     SubTitle = "Skibi Defense",
@@ -359,10 +351,7 @@ local Tabs = {
 
 local Options = Fluent.Options
 
-----------------------------------------------------------------
--- Toggle UI Button (floating + draggable + logo)
-----------------------------------------------------------------
-local LOGO = "https://raw.githubusercontent.com/faridenx/dsdsdsada/refs/heads/main/logo.jpg" -- ลิงก์รูป หรือ "rbxassetid://123456789"
+local LOGO = "https://raw.githubusercontent.com/faridenx/dsdsdsada/refs/heads/main/logo.jpg"
 local ACCENT = Color3.fromRGB(255, 0, 51)
 
 local function GetGuiParent()
@@ -399,7 +388,6 @@ Stroke.Color = ACCENT
 Stroke.Thickness = 2
 Stroke.Parent = ToggleBtn
 
--- ตัวอักษรสำรอง แสดงระหว่างโหลดรูป หรือถ้าโหลดรูปไม่สำเร็จ
 local FallbackLabel = Instance.new("TextLabel")
 FallbackLabel.Size = UDim2.fromScale(1, 1)
 FallbackLabel.BackgroundTransparency = 1
@@ -409,7 +397,6 @@ FallbackLabel.Font = Enum.Font.GothamBold
 FallbackLabel.TextSize = 26
 FallbackLabel.Parent = ToggleBtn
 
--- โหลดโลโก้จากลิงก์ (ดาวน์โหลดเก็บเป็นไฟล์ แล้วใช้ getcustomasset) หรือจาก rbxassetid
 local function SetLogo(img, src)
     if src:match("^https?://") then
         local ok = pcall(function()
@@ -564,8 +551,10 @@ task.spawn(function()
             if playerGui:FindFirstChild('GameEnded').Enabled == true then
                 if currentReplay then
                     fireclickbutton(playerGui:FindFirstChild('GameEnded'):FindFirstChild('Frame').replay)
+                    task.wait(10)
                 elseif currentReturn then
                     fireclickbutton(playerGui:FindFirstChild('GameEnded'):FindFirstChild('Frame').back)
+                    task.wait(10)
                 end
             end
         end)
