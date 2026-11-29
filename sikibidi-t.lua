@@ -543,7 +543,7 @@ function fireclickbutton(button)
     end, warn)
 end
 task.spawn(function()
-    while not Fluent.Unloaded do
+    while true do
         pcall(function()
             local currentReplay = Options.Replay_Game.Value
             local currentReturn = Options.Return_Lobby.Value
@@ -560,10 +560,9 @@ task.spawn(function()
         task.wait(3)
     end
 end)
-
 task.spawn(function()
     local lastState = false
-    while not Fluent.Unloaded do
+    while true do
         local currentState = Options.Record_Macro.Value
         
         if currentState ~= lastState then
@@ -587,7 +586,7 @@ task.spawn(function()
 end)
 task.spawn(function()
     local lastState = false
-    while not Fluent.Unloaded do
+    while true do
         local currentState = Options.Play_Macro.Value
 
         if currentState ~= lastState then
@@ -737,7 +736,6 @@ Fluent:Notify({
 
 SaveManager:LoadAutoloadConfig()
 
--- Apply saved settings and hook auto-save
 task.defer(function()
     task.wait(0.5)
     ApplySettings()
