@@ -21,98 +21,6 @@ local function Notify(text, duration)
         Duration = duration or 3
     })
 end
-
-local C = Color3.fromRGB
-local CUSTOM_THEMES = {
-    {"Dark Neon Red", {
-        Accent = C(255, 0, 51),
-
-        AcrylicMain = C(10, 0, 0),
-        AcrylicBorder = C(110, 0, 25),
-        AcrylicGradient = ColorSequence.new(C(40, 0, 8), C(12, 0, 2)),
-        AcrylicNoise = 0.94,
-
-        TitleBarLine = C(90, 0, 20),
-        Tab = C(150, 40, 60),
-
-        Element = C(120, 20, 35),
-        ElementBorder = C(51, 0, 10),
-        InElementBorder = C(100, 15, 30),
-        ElementTransparency = 0.85,
-
-        ToggleSlider = C(150, 40, 60),
-        ToggleToggled = C(0, 0, 0),
-
-        SliderRail = C(150, 40, 60),
-
-        DropdownFrame = C(170, 60, 80),
-        DropdownHolder = C(26, 5, 5),
-        DropdownBorder = C(51, 0, 10),
-        DropdownOption = C(150, 40, 60),
-
-        Keybind = C(150, 40, 60),
-
-        Input = C(170, 60, 80),
-        InputFocused = C(15, 0, 3),
-        InputIndicator = C(190, 70, 90),
-
-        Dialog = C(26, 5, 5),
-        DialogHolder = C(18, 2, 3),
-        DialogHolderLine = C(51, 0, 10),
-        DialogButton = C(26, 5, 5),
-        DialogButtonBorder = C(110, 15, 30),
-        DialogBorder = C(90, 10, 25),
-        DialogInput = C(40, 8, 12),
-        DialogInputLine = C(200, 60, 80),
-
-        Text = C(255, 255, 255),
-        SubText = C(190, 150, 155),
-
-        Hover = C(150, 40, 60),
-        HoverChange = 0.05,
-    }},
-}
-
-local function InjectThemes()
-    if not getgc then return false end
-
-    for _, t in ipairs(getgc(true)) do
-        if type(t) == "table"
-        and rawget(t, "Names") == Fluent.Themes
-        and rawget(t, "Dark") then
-
-            local oldNames, isCustom = {}, {}
-            for _, name in ipairs(t.Names) do
-                table.insert(oldNames, name)
-            end
-            table.clear(t.Names)
-
-            for _, item in ipairs(CUSTOM_THEMES) do
-                local name, data = item[1], item[2]
-                data.Name = name
-                t[name] = data
-                isCustom[name] = true
-                table.insert(t.Names, name)
-            end
-
-            for _, name in ipairs(oldNames) do
-                if not isCustom[name] then
-                    table.insert(t.Names, name)
-                end
-            end
-
-            return true
-        end
-    end
-    return false
-end
-
-local ThemeOK = InjectThemes()
-local ThemeName = ThemeOK and CUSTOM_THEMES[1][1] or "Dark"
-if not ThemeOK then
-    Notify("ใส่ธีม Dark Neon Red ไม่สำเร็จ (executor อาจไม่รองรับ getgc)", 6)
-end
-
 local Krypt = {}
 Krypt.__index = Krypt
 
@@ -589,7 +497,7 @@ task.spawn(function()
     while true do
         local currentState = Options.Play_Macro.Value
 
-        if currentState ~= lastState then
+        if currentState then
             lastState = currentState
 
             if currentState then
@@ -633,7 +541,7 @@ task.spawn(function()
             end
         end
 
-        task.wait(0.1)
+        task.wait()
     end
 end)
 
@@ -710,24 +618,6 @@ InterfaceManager:BuildInterfaceSection(Tabs.Settings)
 SaveManager:BuildConfigSection(Tabs.Settings)
 
 Window:SelectTab(1)
-task.spawn(function()
-    task.wait(1)
-    if ThemeOK then
-        pcall(function()
-            Fluent:SetTheme(ThemeName)
-        end)
-        pcall(function()
-            Window:SetTheme(ThemeName)
-        end)
-        pcall(function()
-
-            if Fluent.Themes and Fluent.Themes[ThemeName] then
-                Fluent.Theme = Fluent.Themes[ThemeName]
-                Fluent:UpdateTheme()
-            end
-        end)
-    end
-end)
 Fluent:Notify({
     Title = "Darker Hub",
     Content = "The script has been loaded.",
