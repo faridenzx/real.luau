@@ -551,10 +551,8 @@ task.spawn(function()
             if playerGui:FindFirstChild('GameEnded').Enabled == true then
                 if currentReplay then
                     fireclickbutton(playerGui:FindFirstChild('GameEnded'):FindFirstChild('Frame').replay)
-                    task.wait(10)
                 elseif currentReturn then
                     fireclickbutton(playerGui:FindFirstChild('GameEnded'):FindFirstChild('Frame').back)
-                    task.wait(10)
                 end
             end
         end)
@@ -748,7 +746,7 @@ task.defer(function()
     Notify("Settings Loaded!", 2)
 end)
 
-player.Idled:Connect(function()
+game.Players.LocalPlayer.Idled:Connect(function()
     local VU = game:GetService("VirtualUser")
     VU:CaptureController()
     VU:ClickButton2(Vector2.new())
