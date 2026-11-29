@@ -542,26 +542,22 @@ function fireclickbutton(button)
         VirtualInputManager:SendKeyEvent(false, 'Return', false, game)
     end, warn)
 end
-local DidClick = false  -- เพิ่มตรงนี้
-
 task.spawn(function()
     while not Fluent.Unloaded do
         pcall(function()
-            local GameEnded = playerGui:FindFirstChild('GameEnded')
-            if GameEnded and GameEnded.Enabled == true then
-                if not DidClick then  -- เช็คก่อนกด
-                    DidClick = true   -- ล็อคไม่ให้กดซ้ำ
-                    if Options.Replay_Game.Value then
-                        fireclickbutton(GameEnded:FindFirstChild('Frame').replay)
-                    elseif Options.Return_Lobby.Value then
-                        fireclickbutton(GameEnded:FindFirstChild('Frame').back)
-                    end
+            local currentReplay = Options.Replay_Game.Value
+            local currentReturn = Options.Return_Lobby.Value
+
+            if playerGui:FindFirstChild('GameEnded').Enabled == true then
+                if currentReplay then
+                    fireclickbutton(playerGui:FindFirstChild('GameEnded'):FindFirstChild('Frame').replay)
+                elseif currentReturn then
+                    fireclickbutton(playerGui:FindFirstChild('GameEnded'):FindFirstChild('Frame').back)
                 end
-            else
-                DidClick = false  -- reset เมื่อ GameEnded ปิด
             end
         end)
-        task.wait(0.1)
+
+        task.wait(3)
     end
 end)
 
